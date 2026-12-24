@@ -3,7 +3,7 @@ import numpy as np
 
 from ga_framework.core.individual import Individual
 from ga_framework.core.population import Population
-from ga_framework.core.results import OptimizationResult
+from ga_framework.core.result import OptimizationResult
 from ga_framework.core.stopping import StoppingCriterion
 from ga_framework.problems.base import Problem
 from ga_framework.operators.base import (
@@ -14,7 +14,9 @@ from ga_framework.operators.base import (
 )
 
 
-class Engine:
+class GeneticAlgorithm:
+    """Generic GA engine. Contains no problem-specific logic; every component is injected."""
+
     def __init__(
         self,
         problem: Problem,
@@ -187,3 +189,7 @@ class Engine:
         history_std=history_std,
         history_diversity=history_diversity,
     )
+
+
+# Backwards-compatible alias for the earlier class name.
+Engine = GeneticAlgorithm

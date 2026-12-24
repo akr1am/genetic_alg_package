@@ -4,7 +4,7 @@ import pytest
 from ga_framework.chromosomes.real import RealChromosome
 from ga_framework.core.individual import Individual
 from ga_framework.core.population import Population
-from ga_framework.core.results import OptimizationResult
+from ga_framework.core.result import OptimizationResult
 from ga_framework.core.stopping import (
     MaxCriterion,
     StagnationCriterion,

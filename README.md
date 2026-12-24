@@ -9,7 +9,7 @@ ga_framework/
 ├── chromosomes/   # Chromosome representations (base, binary, integer, permutation, real)
 ├── core/          # Engine, individual, population, results, and stopping criteria
 ├── operators/     # Selection, crossover, mutation, and replacement operators
-└── problems/      # Optimization problem base class and benchmarks (e.g., Rosenbrock)
+└── problems/      # Problem base class + rosenbrock.py, tsp.py, feature_selection.py
 tests/             # Pytest unit and integration test suite
 pyproject.toml     # Package metadata and build configuration
 ```

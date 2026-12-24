@@ -2,8 +2,8 @@ import numpy as np
 import pytest
 
 from ga_framework.chromosomes.binary import BinaryChromosome
-from ga_framework.core.engine import Engine
-from ga_framework.core.results import OptimizationResult
+from ga_framework.core.engine import GeneticAlgorithm
+from ga_framework.core.result import OptimizationResult
 from ga_framework.core.stopping import (
     MaxCriterion,
     StagnationCriterion,
@@ -31,10 +31,10 @@ from ga_framework.operators.selection import (
     TournamentSelection,
 )
 from ga_framework.problems.base import Problem
-from ga_framework.problems.rosenbrock import Rosenbrock
+from ga_framework.problems.rosenbrock import RosenbrockProblem
 
 
-class _CountingRosenbrock(Rosenbrock):
+class _CountingRosenbrock(RosenbrockProblem):
     """Rosenbrock wrapper that counts evaluate() calls."""
 
     def __init__(self, *args, **kwargs):
@@ -59,9 +59,9 @@ class _OneMaxProblem(Problem):
         return float(np.sum(chromosome.genes))
 
 
-def _default_engine(**overrides) -> Engine:
+def _default_engine(**overrides) -> GeneticAlgorithm:
     params = dict(
-        problem=Rosenbrock(dim=2),
+        problem=RosenbrockProblem(dim=2),
         selection=TournamentSelection(3),
         crossover=SBXCrossover(eta_c=15.0),
         mutation=GaussianMutation(sigma=0.05),
@@ -74,7 +74,7 @@ def _default_engine(**overrides) -> Engine:
         seed=42,
     )
     params.update(overrides)
-    return Engine(**params)
+    return GeneticAlgorithm(**params)
 
 
 class TestEngine:
@@ -194,7 +194,7 @@ class TestEngine:
         assert r2.generations_run == 3
 
     def test_maximize_mode_with_binary_problem(self):
-        engine = Engine(
+        engine = GeneticAlgorithm(
             problem=_OneMaxProblem(length=16),
             selection=TournamentSelection(3),
             crossover=OnePointCrossover(),
@@ -211,8 +211,8 @@ class TestEngine:
         assert res.best_fitness == 16.0
 
     def test_rosenbrock_2d_convergence(self):
-        engine = Engine(
-            problem=Rosenbrock(dim=2, lower=-5.0, upper=5.0),
+        engine = GeneticAlgorithm(
+            problem=RosenbrockProblem(dim=2, lower=-5.0, upper=5.0),
             selection=TournamentSelection(3),
             crossover=BLXAlphaCrossover(alpha=0.5),
             mutation=PolynomialMutation(eta_m=20.0),

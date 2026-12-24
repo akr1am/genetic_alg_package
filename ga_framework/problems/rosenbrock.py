@@ -3,7 +3,7 @@ from ga_framework.problems.base import Problem
 from ga_framework.chromosomes.real import RealChromosome
 import numpy as np
 
-class Rosenbrock(Problem) :
+class RosenbrockProblem(Problem) :
 
     def __init__(self ,dim:int = 2 , upper :float = 5.0 , lower:float = -5.0 ):
         if (
@@ -38,4 +38,8 @@ class Rosenbrock(Problem) :
 
         x = chromosome.genes
         return float(np.sum(100.0 * (x[1:] - x[:-1] ** 2) ** 2 + (1.0 - x[:-1]) ** 2))
+
+
+# Backwards-compatible alias for the earlier class name.
+Rosenbrock = RosenbrockProblem
     

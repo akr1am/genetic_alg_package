@@ -282,10 +282,8 @@ class PMXCrossover(CrossoverOperator):
         return build(parent1, parent2), build(parent2, parent1)
 
 
-# Compatibility names for the draft spellings.
-blx_alpha_crossover = BLXAlphaCrossover
-Sbx_crossover = SBXCrossover
-BLXCrossover = BLXAlphaCrossover
-SbxCrossover = SBXCrossover
-OXCrossoverAlias = OXCrossover
-PMXCrossoverAlias = PMXCrossover
+# Descriptive aliases matching the names used in the project brief.
+OrderCrossover = OXCrossover
+PartiallyMappedCrossover = PMXCrossover
+SimulatedBinaryCrossover = SBXCrossover
+BlendCrossover = BLXAlphaCrossover

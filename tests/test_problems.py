@@ -4,7 +4,7 @@ import pytest
 from ga_framework.chromosomes.binary import BinaryChromosome
 from ga_framework.chromosomes.real import RealChromosome
 from ga_framework.problems.base import Problem
-from ga_framework.problems.rosenbrock import Rosenbrock
+from ga_framework.problems.rosenbrock import RosenbrockProblem
 
 
 class TestProblemABC:
@@ -15,10 +15,10 @@ class TestProblemABC:
 
 class TestRosenbrock:
     def test_init_and_validation(self):
-        p = Rosenbrock()
+        p = RosenbrockProblem()
         assert (p.dim, p.lower, p.upper) == (2, -5.0, 5.0)
 
-        p2 = Rosenbrock(dim=5, upper=10.0, lower=-10.0)
+        p2 = RosenbrockProblem(dim=5, upper=10.0, lower=-10.0)
         assert (p2.dim, p2.lower, p2.upper) == (5, -10.0, 10.0)
 
         invalid_cases = [
@@ -33,10 +33,10 @@ class TestRosenbrock:
         ]
         for kwargs in invalid_cases:
             with pytest.raises(ValueError):
-                Rosenbrock(**kwargs)
+                RosenbrockProblem(**kwargs)
 
     def test_create_random_chromosome_seeded_and_within_bounds(self):
-        p = Rosenbrock(dim=4, lower=-2.0, upper=3.0)
+        p = RosenbrockProblem(dim=4, lower=-2.0, upper=3.0)
         c1 = p.create_random_chromosome(np.random.default_rng(42))
         c2 = p.create_random_chromosome(np.random.default_rng(42))
         assert isinstance(c1, RealChromosome)
@@ -45,17 +45,17 @@ class TestRosenbrock:
         assert np.array_equal(c1.genes, c2.genes)
 
     def test_evaluate_known_values_and_global_minimum(self):
-        p2 = Rosenbrock(dim=2)
+        p2 = RosenbrockProblem(dim=2)
         assert p2.evaluate(RealChromosome([1.0, 1.0], -5.0, 5.0)) == pytest.approx(0.0)
         assert p2.evaluate(RealChromosome([0.0, 0.0], -5.0, 5.0)) == pytest.approx(1.0)
         assert p2.evaluate(RealChromosome([2.0, 4.0], -5.0, 5.0)) == pytest.approx(1.0)
         assert p2.evaluate(RealChromosome([-1.0, 1.0], -5.0, 5.0)) == pytest.approx(4.0)
 
-        p5 = Rosenbrock(dim=5)
+        p5 = RosenbrockProblem(dim=5)
         assert p5.evaluate(RealChromosome(np.ones(5), -5.0, 5.0)) == pytest.approx(0.0)
 
     def test_evaluate_rejects_wrong_type_and_length(self):
-        p = Rosenbrock(dim=3)
+        p = RosenbrockProblem(dim=3)
         with pytest.raises(TypeError):
             p.evaluate(BinaryChromosome([1, 0, 1]))
         with pytest.raises(ValueError):
