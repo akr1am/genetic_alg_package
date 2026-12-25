@@ -14,3 +14,5 @@ class OptimizationResult:
     history_median: list[float] = field(default_factory=list)
     history_std: list[float] = field(default_factory=list)
     history_diversity: list[float] = field(default_factory=list)
+    history_pc: list[float] = field(default_factory=list)
+    history_pm: list[float] = field(default_factory=list)
