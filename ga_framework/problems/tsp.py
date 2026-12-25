@@ -1,3 +1,10 @@
+# =============================================================================
+# OWNER: P4 (4/5 Python) — Problems, Primary Study C2, Statistics & Visualization
+# BRIEF LANDMARK: Part IV — Domain D, Application D2 (TSP, p. 8)
+# WHAT THIS FILE DOES: Models the Traveling Salesman Problem using a distance
+#   matrix and PermutationChromosome; evaluates total closed-loop tour length.
+# =============================================================================
+
 import numpy as np
 
 from ga_framework.chromosomes.permutation import PermutationChromosome
@@ -17,6 +24,7 @@ class TSPProblem(Problem):
         if np.any(matrix < 0):
             raise ValueError("distance_matrix cannot contain negative distances")
 
+        # Save an immutable copy so external code cannot corrupt the distances.
         self.distance_matrix = matrix.copy()
         self.distance_matrix.flags.writeable = False
         self.n_cities = matrix.shape[0]
@@ -30,6 +38,7 @@ class TSPProblem(Problem):
         if coords.shape[0] < 3:
             raise ValueError("TSP requires at least 3 cities")
 
+        # Pairwise Euclidean distance matrix using NumPy broadcasting.
         diff = coords[:, np.newaxis, :] - coords[np.newaxis, :, :]
         dist_matrix = np.linalg.norm(diff, axis=-1)
         return cls(dist_matrix)
@@ -44,6 +53,7 @@ class TSPProblem(Problem):
         if chromosome.length != self.n_cities:
             raise ValueError(f"Expected chromosome length {self.n_cities}, got {chromosome.length}")
 
+        # np.roll shifts the tour left by 1 so the last city wraps back to the first.
         tour = chromosome.genes
         next_cities = np.roll(tour, -1)
         return float(np.sum(self.distance_matrix[tour, next_cities]))

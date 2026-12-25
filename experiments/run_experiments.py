@@ -1,3 +1,10 @@
+# =============================================================================
+# OWNER: P5 (5/5 Python) — Core GA Engine, 5 Variants, Experiments & Live Demo
+# BRIEF LANDMARK: Part V — 8-Factor Experimental Protocol & Deliverable D3/D4 (p. 7-9)
+# WHAT THIS FILE DOES: Orchestrates the full 15-seed study (8 factors on
+#   Rosenbrock + crossover/variants on C2) and saves CSV tables + PNG figures.
+# =============================================================================
+
 """Full Multi-Seed Experimental Suite for Deliverables D3 (C2) and D4 (Part V).
 
 Runs:

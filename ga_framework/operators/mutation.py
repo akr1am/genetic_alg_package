@@ -1,3 +1,10 @@
+# =============================================================================
+# OWNER: P3 (2/5 Python) — Crossover & Mutation Operators
+# BRIEF LANDMARK: Part I — Task 3C & Figure 4 left (p. 4-5), Q2.4, Q3.5, Q3.7
+# WHAT THIS FILE DOES: Implements all 7 mutation operators that inject small
+#   random changes to maintain diversity and escape local optima.
+# =============================================================================
+
 from ga_framework.chromosomes.base import Chromosome
 from ga_framework.chromosomes.permutation import PermutationChromosome
 from ga_framework.chromosomes.binary import BinaryChromosome
@@ -8,6 +15,8 @@ from ga_framework.operators.base import MutationOperator
 import numpy as np
 
 
+# --- A. Binary Mutation ---
+# Bit-Flip (Figure 4.1): for each bit, with probability mutation_prob, flip 0->1 or 1->0.
 class BitFlipMutation(MutationOperator):
 
     def mutate(self, chromosome: Chromosome, rng, mutation_prob: float) -> Chromosome:
@@ -25,6 +34,9 @@ class BitFlipMutation(MutationOperator):
         return BinaryChromosome(mutated)
 
 
+# --- B. Integer Mutation ---
+# Random Resetting: for each gene, with probability mutation_prob, replace it
+# with a fresh random integer inside that gene's own [lower[i], upper[i]] range.
 class RandomResettingMutation(MutationOperator):
 
     def mutate(self, chromosome: Chromosome, rng, mutation_prob: float) -> Chromosome:
@@ -41,6 +53,8 @@ class RandomResettingMutation(MutationOperator):
         return IntegerChromosome(mutated, chromosome.lower, chromosome.upper)
 
 
+# --- C. Permutation Mutations (keep every city appearing exactly once) ---
+# Swap Mutation (Figure 4.2): with probability mutation_prob, swap two random positions.
 class SwapMutation(MutationOperator):
 
     def mutate(self, chromosome: Chromosome, rng, mutation_prob: float) -> Chromosome:
@@ -59,6 +73,7 @@ class SwapMutation(MutationOperator):
         return PermutationChromosome(mutated)
 
 
+# Insertion Mutation: remove one random city and re-insert it at another random slot.
 class InsertionMutation(MutationOperator):
 
     def mutate(self, chromosome: Chromosome, rng, mutation_prob: float) -> Chromosome:
@@ -82,6 +97,9 @@ class InsertionMutation(MutationOperator):
         return PermutationChromosome(mutated)
 
 
+# --- D. Real-Valued Mutations (always clipped back inside [lower, upper]) ---
+# Gaussian Mutation (Figure 4.3): add bell-curve noise scaled by sigma * gene_range.
+# Small sigma -> fine local tuning (exploit); large sigma -> bigger jumps (explore).
 class GaussianMutation(MutationOperator):
 
     def __init__(self, sigma: float = 0.1):
@@ -114,6 +132,8 @@ class GaussianMutation(MutationOperator):
         return RealChromosome(mutated, chromosome.lower, chromosome.upper)
 
 
+# Polynomial Mutation: standard bounded mutation paired with SBX.
+# Distribution index eta_m controls jump size (large eta_m -> small local tweaks).
 class PolynomialMutation(MutationOperator):
 
     def __init__(self, eta_m: float = 20.0):
@@ -163,6 +183,8 @@ class PolynomialMutation(MutationOperator):
         return RealChromosome(mutated, chromosome.lower, chromosome.upper)
 
 
+# Uniform Mutation: replace a chosen gene with a totally random value in [low, high]
+# (pure exploration — resets the gene anywhere inside its allowed range).
 class UniformMutation(MutationOperator):
 
     def mutate(self, chromosome: Chromosome, rng, mutation_prob: float) -> Chromosome:

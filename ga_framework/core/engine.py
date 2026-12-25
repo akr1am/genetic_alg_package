@@ -1,3 +1,10 @@
+# =============================================================================
+# OWNER: P5 (5/5 Python) — Core GA Engine, 5 Variants, Experiments & Live Demo
+# BRIEF LANDMARK: Part II — Task 4 Generic GeneticAlgorithm & 10-Step Pipeline (p. 5-6)
+# WHAT THIS FILE DOES: Coordinates the entire evolutionary loop with ZERO
+#   problem-specific code. Every component is injected via Dependency Injection.
+# =============================================================================
+
 import time
 import numpy as np
 from ga_framework.core.adaptive import AdaptiveRateController
@@ -34,6 +41,7 @@ class GeneticAlgorithm:
         local_search: LocalSearchOperator | None = None,
     ):
         
+        # Dependency Injection (Figure 1, p. 1): validate and store all pluggable strategies.
         if not isinstance(problem, Problem):
             raise TypeError("problem must be an instance of Problem")
         if not isinstance(selection, SelectionOperator):
@@ -103,6 +111,7 @@ class GeneticAlgorithm:
             ),
             self.population_size,
         )
+        # Step 3: Select parent pairs via the injected SelectionOperator (polymorphism).
         parents = self.selection.select(population, num_offspring, rng, minimize=self.minimize)
 
         offspring: list[Individual] = []
@@ -111,6 +120,7 @@ class GeneticAlgorithm:
             p1 = parents[i]
             p2 = parents[i + 1] if i + 1 < len(parents) else parents[0]
 
+            # Step 4: Apply CrossoverOperator with probability Pc.
             if rng.random() < pc:
                 c1, c2 = self.crossover.crossover(p1.chromosome, p2.chromosome, rng)
                 crossed = True
@@ -119,9 +129,10 @@ class GeneticAlgorithm:
                 crossed = False
 
             for parent, child_chrom in ((p1, c1), (p2, c2)):
+                # Step 5: Apply MutationOperator with probability Pm.
                 mutated_chrom = self.mutation.mutate(child_chrom, rng, pm)
 
-                # Reuse fitness only if the chromosome is identical to the parent
+                # Optimization (Q4.4): reuse parent fitness if clone was untouched!
                 if not crossed and np.array_equal(mutated_chrom.genes, parent.chromosome.genes):
                     offspring.append(Individual(mutated_chrom, fitness=parent.fitness))
                 else:
@@ -158,6 +169,7 @@ class GeneticAlgorithm:
             self.rate_adapter.reset()
 
 
+        # Reproducibility (Q4.5): local seeded NumPy Generator + reset stateful helpers.
         start_time = time.perf_counter()
         rng = np.random.default_rng(self.seed) 
         self.stopping_criterion.reset()
@@ -170,22 +182,28 @@ class GeneticAlgorithm:
         history_pc : list[float] = []
         history_pm : list[float] = []
 
-        #Gen 0 
+        # --- Standard 10-Step Evolutionary Pipeline (Brief p. 6) ---
 
+        # Step 1: Initialize random population using Problem.create_random_chromosome().
         population = self._initialize_population(rng)
+        # Step 2: Evaluate initial population fitness (Gen 0).
         self._evaluate(population.individuals)
+        # Step 8 (Gen 0): Record initial statistics before entering the loop.
         self._record_stats(
             population , history_best , history_mean , history_median , history_std , history_diversity
         )
         history_pc.append(current_pc)
         history_pm.append(current_pm)
 
-        #Evolutionary loop 
+        # Step 9: Loop until the decoupled StoppingCriterion says to stop.
         generation = 0 
         while not self.stopping_criterion.should_stop(generation, population, self.minimize):
 
+            # Steps 3, 4 & 5: Selection, crossover (Pc), and mutation (Pm).
             offspring = self._create_offspring(population, rng , current_pc , current_pm)
+            # Step 6: Evaluate only newly modified offspring (skips untouched clones).
             self._evaluate(offspring)
+            # Step 7: Build next generation via ReplacementStrategy.
             next_individuals = self.replacement.replace(population, offspring, minimize=self.minimize)
 
             population = (
@@ -194,6 +212,7 @@ class GeneticAlgorithm:
                 else Population(next_individuals)
             )
 
+            # Optional Variant 5 (Memetic GA): Lamarckian local refinement on the best individual.
             if self.local_search is not None:
                 best_ind = population.best(self.minimize)
                 best_idx = population.individuals.index(best_ind)
@@ -201,17 +220,20 @@ class GeneticAlgorithm:
                     best_ind, self.problem, rng, self.minimize
                 )
 
+            # Optional Variant 4 (Adaptive GA): update Pc and Pm from population fitness std.
             if self.rate_adapter is not None:
                 current_pc, current_pm = self.rate_adapter.update(population)
 
             generation += 1
 
+            # Step 8: Record generation statistics (best, mean, median, std, diversity, Pc, Pm).
             self._record_stats(
                 population, history_best, history_mean, history_median, history_std, history_diversity
             )
             history_pc.append(current_pc)
             history_pm.append(current_pm)
 
+        # Step 10: Return OptimizationResult with best solution + full convergence history.
         best_ind = population.best(self.minimize).copy()
         
         return OptimizationResult(

@@ -1,3 +1,10 @@
+# =============================================================================
+# OWNER: P3 (2/5 Python) — Crossover & Mutation Operators
+# BRIEF LANDMARK: Part I — Task 3B & Figure 3 (p. 4-5), Q2.3, Q2.4, Q3.3, Q3.4, Q3.7
+# WHAT THIS FILE DOES: Implements all 8 crossover operators (recombination)
+#   grouped by chromosome type: Binary/Integer, Real-Valued, and Permutation.
+# =============================================================================
+
 import numpy as np
 
 from ga_framework.chromosomes.binary import BinaryChromosome
@@ -7,6 +14,9 @@ from ga_framework.chromosomes.real import RealChromosome
 from ga_framework.operators.base import CrossoverOperator
 
 
+# --- Shared validation helpers (enforce operator/chromosome compatibility, Q3.7) ---
+
+# Checks that both parents are Binary or Integer, same class, same length & bounds.
 def _validate_position_parents(parent1, parent2):
     if not (
         isinstance(parent1, (BinaryChromosome, IntegerChromosome))
@@ -26,6 +36,7 @@ def _validate_position_parents(parent1, parent2):
             raise ValueError("integer chromosomes must have the same upper bounds")
 
 
+# Checks that both parents are RealChromosome with matching length & bounds.
 def _validate_real_parents(parent1, parent2):
     if not (
         isinstance(parent1, RealChromosome)
@@ -42,6 +53,7 @@ def _validate_real_parents(parent1, parent2):
         raise ValueError("real chromosomes must have the same upper bounds")
 
 
+# Checks that both parents are PermutationChromosome of the same length.
 def _validate_permutation_parents(parent1, parent2):
     if not (
         isinstance(parent1, PermutationChromosome)
@@ -54,6 +66,7 @@ def _validate_permutation_parents(parent1, parent2):
         raise ValueError("the parents must be of same length")
 
 
+# Wraps raw child gene arrays back into the matching Binary or Integer class.
 def _build_position_children(parent1, parent2, child1_genes, child2_genes):
     if isinstance(parent1, BinaryChromosome):
         return BinaryChromosome(child1_genes), BinaryChromosome(child2_genes)
@@ -63,6 +76,7 @@ def _build_position_children(parent1, parent2, child1_genes, child2_genes):
     )
 
 
+# Validates operator hyperparameters such as alpha (BLX) and eta_c (SBX).
 def _validate_real_parameter(name, value, lower=None, upper=None):
     if isinstance(value, (bool, np.bool_)) or not isinstance(
         value, (int, float, np.integer, np.floating)
@@ -76,6 +90,11 @@ def _validate_real_parameter(name, value, lower=None, upper=None):
         raise ValueError(f"{name} must be at most {upper}")
 
 
+# --- A. Binary & Integer Crossovers ---
+
+# One-Point Crossover (Figure 3A):
+# Pick 1 random cut index and swap the right halves (tails) of both parents.
+# WARNING (Q2.3): Never use this on permutations — it creates duplicate cities!
 class OnePointCrossover(CrossoverOperator):
     def crossover(self, parent1, parent2, rng):
         _validate_position_parents(parent1, parent2)
@@ -94,6 +113,8 @@ class OnePointCrossover(CrossoverOperator):
         )
 
 
+# Two-Point Crossover:
+# Pick 2 cut indices and swap only the middle segment between the parents.
 class TwoPointCrossover(CrossoverOperator):
     def crossover(self, parent1, parent2, rng):
         _validate_position_parents(parent1, parent2)
@@ -127,6 +148,9 @@ class TwoPointCrossover(CrossoverOperator):
         )
 
 
+# Uniform Crossover (Q3.3):
+# Flip a fair coin (50/50) for EVERY gene independently to decide which parent
+# donates it. Zero positional bias — great for independent hyperparameters (C2).
 class UniformCrossover(CrossoverOperator):
     def crossover(self, parent1, parent2, rng):
         _validate_position_parents(parent1, parent2)
@@ -144,6 +168,11 @@ class UniformCrossover(CrossoverOperator):
         )
 
 
+# --- B. Real-Valued Crossovers (continuous numbers, clipped to [lower, upper]) ---
+
+# Arithmetic Crossover:
+# Weighted average of the two parents: alpha*p1 + (1-alpha)*p2.
+# Always produces children strictly between the two parents (interpolation).
 class ArithmeticCrossover(CrossoverOperator):
     def crossover(self, parent1, parent2, rng):
         _validate_real_parents(parent1, parent2)
@@ -160,6 +189,9 @@ class ArithmeticCrossover(CrossoverOperator):
         )
 
 
+# BLX-alpha (Blend Crossover, Figure 3B):
+# Picks each gene uniformly from an interval extended by `alpha * span` past
+# both parents, letting children explore slightly outside the parent box.
 class BLXAlphaCrossover(CrossoverOperator):
     def __init__(self, alpha=0.5):
         _validate_real_parameter("alpha", alpha, lower=0.0, upper=1.0)
@@ -187,6 +219,9 @@ class BLXAlphaCrossover(CrossoverOperator):
         )
 
 
+# Simulated Binary Crossover — SBX (Figure 3B, Q3.4):
+# Mimics single-point binary crossover directly on continuous numbers.
+# Large eta_c keeps children close to parents (exploit); small eta_c spreads them out (explore).
 class SBXCrossover(CrossoverOperator):
     def __init__(self, eta_c=20.0):
         _validate_real_parameter("eta_c", eta_c, lower=0.0)
@@ -220,6 +255,12 @@ class SBXCrossover(CrossoverOperator):
         )
 
 
+# --- C. Permutation Crossovers (guarantee every city appears EXACTLY ONCE) ---
+
+# Order Crossover — OX (Figure 3C):
+# 1. Copy a random slice [start:end] directly from parent 1 into child 1.
+# 2. Scan parent 2 circularly starting after `end`.
+# 3. Fill the remaining empty slots in order, skipping cities already copied.
 class OXCrossover(CrossoverOperator):
     def crossover(self, parent1, parent2, rng):
         _validate_permutation_parents(parent1, parent2)
@@ -256,6 +297,10 @@ class OXCrossover(CrossoverOperator):
         return build(parent1, parent2), build(parent2, parent1)
 
 
+# Partially Mapped Crossover — PMX:
+# 1. Copy slice [start:end] directly from parent 1 into child 1.
+# 2. For every slot outside the slice, take parent 2's city; if it is already
+#    inside the copied slice, follow the mapping chain until finding a free city.
 class PMXCrossover(CrossoverOperator):
     def crossover(self, parent1, parent2, rng):
         _validate_permutation_parents(parent1, parent2)

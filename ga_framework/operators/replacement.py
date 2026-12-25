@@ -1,9 +1,19 @@
+# =============================================================================
+# OWNER: P2 (2/5 Python) — Selection, Replacement & Stopping Criteria
+# BRIEF LANDMARK: Part I — Task 3D & Figure 4 right (p. 5), Q3.6
+# WHAT THIS FILE DOES: Implements the 3 replacement strategies that form the
+#   next generation (Generational, Elitist, and Steady-State).
+# =============================================================================
+
 import numpy as np
 
 from ga_framework.core.individual import Individual
 from ga_framework.operators.base import ReplacementStrategy
 
 
+# 1. Generational Replacement (used by Variant 1: Simple GA):
+#    Every parent is replaced by the new offspring. High exploration, but can
+#    accidentally lose the best solution found so far.
 class GenerationalReplacement(ReplacementStrategy):
 
     def replace(
@@ -15,6 +25,9 @@ class GenerationalReplacement(ReplacementStrategy):
         return [ind.copy() for ind in offspring[: len(population)]]
 
 
+# 2. Elitist Replacement (used by Variant 2: Elitist GA):
+#    Copies the top E% best parents unchanged, then fills the remaining slots
+#    with the best offspring. Guarantees the best fitness never gets worse!
 class ElitistReplacement(ReplacementStrategy):
 
     def __init__(self, elitism_rate: float = 0.05):
@@ -32,6 +45,7 @@ class ElitistReplacement(ReplacementStrategy):
         self, population, offspring, minimize: bool = True
     ) -> list[Individual]:
         self._validate_inputs(population, offspring)
+        # Keep at least 1 elite whenever elitism_rate > 0.
         n_elites = (
             max(1, int(len(population) * self.elitism_rate))
             if self.elitism_rate > 0
@@ -43,6 +57,7 @@ class ElitistReplacement(ReplacementStrategy):
                 "offspring does not have enough individuals to fill non-elite slots"
             )
 
+        # Sort both lists best-first (ascending for minimize, descending for maximize).
         sorted_pop = sorted(
             population, key=lambda ind: ind.fitness, reverse=not minimize
         )
@@ -53,6 +68,9 @@ class ElitistReplacement(ReplacementStrategy):
         return [ind.copy() for ind in next_gen]
 
 
+# 3. Steady-State Replacement (used by Variant 3: Steady-State GA):
+#    Incremental update — drops only the k worst parents and inserts the k best
+#    offspring. Much faster per generation because fewer children are evaluated.
 class SteadyStateReplacement(ReplacementStrategy):
 
     def __init__(self, num_replace: int = 2):
@@ -78,5 +96,6 @@ class SteadyStateReplacement(ReplacementStrategy):
         sorted_offspring = sorted(
             offspring, key=lambda ind: ind.fitness, reverse=not minimize
         )
+        # Keep the (N - k) best parents + the k best new offspring.
         next_gen = sorted_pop[: len(population) - k] + sorted_offspring[:k]
         return [ind.copy() for ind in next_gen]

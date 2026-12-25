@@ -1,3 +1,11 @@
+# =============================================================================
+# OWNER: P4 (4/5 Python) — Problems, Primary Study C2, Statistics & Visualization
+# BRIEF LANDMARK: Part IV — Domain C, Application C2 (PRIMARY STUDY D3, p. 7)
+# WHAT THIS FILE DOES: Tunes DecisionTreeClassifier hyperparameters using a
+#   5-gene IntegerChromosome, 5-fold stratified CV (train only), and an
+#   untouched 20% test holdout to strictly prevent data leakage.
+# =============================================================================
+
 from __future__ import annotations
 
 import numpy as np

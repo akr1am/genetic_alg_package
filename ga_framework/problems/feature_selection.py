@@ -1,3 +1,10 @@
+# =============================================================================
+# OWNER: P4 (4/5 Python) — Problems, Primary Study C2, Statistics & Visualization
+# BRIEF LANDMARK: Part IV — Domain C, Application C1 (Feature Selection, p. 7)
+# WHAT THIS FILE DOES: Uses a BinaryChromosome mask to select informative ML
+#   features, minimizing J(X) = classification_error + lam * (selected / total).
+# =============================================================================
+
 import numpy as np
 from sklearn.base import clone
 from sklearn.linear_model import LogisticRegression
@@ -69,6 +76,7 @@ class FeatureSelectionProblem(Problem):
         mask = chromosome.genes.astype(bool)
         num_selected = int(np.sum(mask))
 
+        # Penalty when zero features are selected (infeasible empty subset, Q4.2/Q4.3).
         if num_selected == 0:
             score = 1.0 + self.lam
         else:
@@ -76,6 +84,7 @@ class FeatureSelectionProblem(Problem):
             preds = self.model.predict(self.X_val[:, mask])
             error_rate = 1.0 - accuracy_score(self.y_val, preds)
             feature_ratio = num_selected / self.n_features
+            # Static penalty formula: balance prediction error against subset size.
             score = float(error_rate + self.lam * feature_ratio)
 
         self._cache[key] = score

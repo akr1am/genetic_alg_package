@@ -1,3 +1,11 @@
+# =============================================================================
+# OWNER: P4 (4/5 Python) — Problems, Primary Study C2, Statistics & Visualization
+# BRIEF LANDMARK: Part V — Experimental Evaluation Protocol & Deliverable D4 (p. 8-9)
+# WHAT THIS FILE DOES: Runs multi-seed GA comparisons (15-30 seeds), computes
+#   Best/Mean/Median/Std/Time, aligns histories across early-stopped runs,
+#   performs Wilcoxon / Mann-Whitney U tests, and exports Markdown/CSV tables.
+# =============================================================================
+
 from __future__ import annotations
 
 import csv

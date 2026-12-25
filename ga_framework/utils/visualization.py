@@ -1,3 +1,10 @@
+# =============================================================================
+# OWNER: P4 (4/5 Python) — Problems, Primary Study C2, Statistics & Visualization
+# BRIEF LANDMARK: Part V — Figure 5, Figure 6 & Deliverable D4 Visuals (p. 7-9)
+# WHAT THIS FILE DOES: Generates 300 DPI matplotlib figures: convergence curves
+#   with ±1 std bands, final fitness boxplots, adaptive Pc/Pm dynamics, and 2D TSP tours.
+# =============================================================================
+
 from __future__ import annotations
 
 from pathlib import Path

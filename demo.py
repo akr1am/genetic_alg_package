@@ -1,3 +1,10 @@
+# =============================================================================
+# OWNER: P5 (5/5 Python) — Core GA Engine, 5 Variants, Experiments & Live Demo
+# BRIEF LANDMARK: Section 10 — Mandatory Live Multi-Problem Demo (D5, p. 9)
+# WHAT THIS FILE DOES: Runs the exact same GeneticAlgorithm engine live on all
+#   4 chromosome types (Real, Binary, Permutation, Integer) in one command.
+# =============================================================================
+
 """Deliverable D5: Live Multi-Problem Demonstration.
 
 Demonstrates that the exact same GeneticAlgorithm engine solves four distinct
